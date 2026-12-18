@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Time Bruno Leandro//Mural//PT-BR
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ultimo-treino-2026@timebrunoleandro.com
+DTSTAMP:20261218T070000Z
+DTSTART:20261219T100000Z
+DTEND:20261219T120000Z
+SUMMARY:Último treino coletivo de 2026 · Time Bruno Leandro
+LOCATION:Praça do Habib's\, R. Benedito Lopes da Silva\, 1-325\, Lot. Mogilar\, Mogi das Cruzes - SP
+DESCRIPTION:O último treino coletivo do ano\, em Mogi das Cruzes.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Amanhã tem compromisso do Time
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Daqui a 2 horas
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

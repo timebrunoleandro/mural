@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Time Bruno Leandro//Mural//PT-BR
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:voturuna-2027@timebrunoleandro.com
+DTSTAMP:20261218T070000Z
+DTSTART:20270109T090000Z
+DTEND:20270109T130000Z
+SUMMARY:Treino de trilha no Voturuna Life Park · Time Bruno Leandro
+LOCATION:Voturuna Life Park\, Rua do Trabalhador\, 330\, Galpão 03\, Morro Branco\, Pirapora do Bom Jesus - SP
+DESCRIPTION:Começamos às 6h. Day use do parque: R$ 60. Percursos: A primeira (7\,5 km)\, A clássica (10\,1 km)\, A séria (15\,8 km)\, A casa cheia (21\,1 km).
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Amanhã tem compromisso do Time
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Daqui a 2 horas
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

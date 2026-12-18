@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mural do Time</title>
+<meta name="theme-color" content="#0e2d2d">
+<meta name="apple-mobile-web-app-title" content="Time Avisos">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: avisos de assessoria esportiva — direto, energético, cara de largada.
+   IDEA: quadro de largada / número de peito: cada compromisso é um "bib" com data enorme.
+   PICTURE: o próximo compromisso em destaque, data gigante e contagem regressiva, sobre faixa verde da marca.
+   COLOUR and TYPE: verde 2291C #76d13b, petróleo 7734CP #0e2d2d, gelo 753C #edf7f7, preto 6C #0b1014; Montserrat 900/500 (apoio do manual).
+   LAYOUT: coluna única pensada pro celular; destaque no topo, agenda abaixo, rodapé com marca. */
+:root{color-scheme:light dark;
+  --green:#76d13b;--petrol:#0e2d2d;--ice:#edf7f7;--black:#0b1014;
+  --bg:light-dark(#edf7f7,#0b1014);--ink:light-dark(#0e2d2d,#edf7f7);
+  --card:light-dark(#ffffff,#0e2d2d);--line:light-dark(#cfdede,#1f4444);--muted:light-dark(#3f5c5c,#a9c4c4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(5vw,16px)}
+header.top{background:var(--green);color:var(--petrol);padding:22px 0 120px;position:relative;overflow:hidden}
+header.top svg.mark{position:absolute;right:-60px;top:-20px;width:340px;height:auto;opacity:.12;pointer-events:none}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand img{height:54px;width:auto;display:block}
+.brand span{font-weight:700;font-size:13px}
+h1{font-weight:900;font-size:clamp(34px,8vw,52px);line-height:1.02;letter-spacing:-.02em;margin:34px 0 8px;text-wrap:balance}
+.lead{font-weight:500;font-size:17px;max-width:34ch;margin:0}
+.hero{margin-top:-96px;position:relative}
+.bib{background:var(--petrol);color:var(--ice);border-radius:22px;padding:clamp(22px,5vw,36px);box-shadow:0 18px 40px -18px rgba(11,16,20,.55)}
+.kicker{color:var(--green);font-weight:800;font-size:14px;margin:0 0 6px}
+.bib h2{font-weight:900;font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 18px;text-wrap:balance}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:18px 0;border-block:1px solid rgba(237,247,247,.16)}
+.facts b{display:block;font-weight:900;font-size:clamp(28px,7vw,44px);line-height:1;white-space:nowrap}
+.facts small{display:block;font-size:13px;color:var(--green);font-weight:700;margin-bottom:6px}
+.facts em{font-style:normal;font-size:14px;opacity:.85}
+.facts .place b{font-size:16px;line-height:1.3;white-space:normal}
+.count{display:flex;align-items:baseline;gap:10px;margin:18px 0 4px;font-weight:600}
+.count strong{font-size:clamp(44px,11vw,72px);font-weight:900;color:var(--green);line-height:1}
+.desc{margin:10px 0 0;max-width:60ch}
+.tag{display:inline-block;border:1.5px solid currentColor;border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px;margin-top:12px}
+.deadline{margin-top:14px;font-weight:700;color:var(--green)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;font:700 15px Montserrat,sans-serif;text-decoration:none;cursor:pointer;border:0;flex:1 1 200px}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.go{background:var(--green);color:var(--petrol)}
+.btn.cal{background:transparent;color:inherit;border:1.5px solid currentColor}
+.btn:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.btn:hover{filter:brightness(1.06)}
+details.inv{margin-top:18px}
+details.inv summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details.inv img{width:100%;max-width:420px;border-radius:14px;display:block;margin-top:8px}
+section.list{padding:44px 0 12px}
+section.list h3{font-weight:900;font-size:24px;margin:0 0 16px}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.day{background:var(--green);color:var(--petrol);border-radius:12px;text-align:center;padding:12px 4px;align-self:start}
+.day b{display:block;font-weight:900;font-size:34px;line-height:1}
+.day span{font-weight:800;font-size:13px}
+.row h4{margin:0 0 4px;font-weight:800;font-size:19px;line-height:1.2}
+.row p{margin:4px 0;color:var(--muted);font-size:15px}
+.row .actions{margin-top:12px}
+.row .btn{flex:1 1 160px;min-height:44px;font-size:14px}
+.row .btn.cal{color:var(--ink)}
+.past .row{opacity:.6}
+section.races{padding:44px 0 12px}
+.races h3{font-weight:900;font-size:24px;margin:0 0 6px}
+.races .intro{color:var(--muted);margin:0 0 16px;font-size:15px}
+.tabs{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Montserrat,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--petrol);color:var(--green);border-color:var(--petrol)}
+:root[data-theme=dark] .tabs button[aria-pressed=true]{background:var(--green);color:var(--petrol)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button[aria-pressed=true]{background:var(--green);color:var(--petrol)}}
+details.race{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+details.race summary{list-style:none;display:grid;grid-template-columns:86px minmax(0,1fr) 20px;gap:14px;align-items:center;padding:14px;cursor:pointer;min-height:44px}
+details.race summary::-webkit-details-marker{display:none}
+details.race summary:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.rdate{background:var(--petrol);color:var(--green);border-radius:10px;text-align:center;padding:8px 2px;font-weight:900;font-size:15px;line-height:1.15}
+.rdate small{display:block;font-size:12px;font-weight:700;color:var(--ice);opacity:.8}
+.rname{font-weight:800;font-size:16px;line-height:1.25}
+.rcity{color:var(--muted);font-size:14px}
+.chev{width:20px;height:20px;transition:transform .2s}
+details[open] .chev{transform:rotate(180deg)}
+.rbody{padding:0 14px 16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.rbody p{margin:6px 0;font-size:15px}
+.rbody label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+.rbody select{width:100%;min-height:44px;font:600 16px Montserrat,sans-serif;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.rbody .actions{margin-top:12px}
+.rbody .btn{flex:1 1 160px;min-height:44px;font-size:14px}
+.rbody .btn.cal{color:var(--ink)}
+.notice{display:flex;gap:14px;align-items:flex-start;background:#76d13b;color:#0e2d2d;border-radius:18px;padding:18px;margin-bottom:14px}
+.notice svg{width:28px;height:28px;flex:none}
+.notice h4{margin:0 0 4px;font-weight:900;font-size:18px}
+.notice p{margin:0 0 4px;font-size:15px;line-height:1.5}
+.notice .btn{margin-top:10px;flex:0 1 auto;border-color:#0e2d2d;color:#0e2d2d;min-height:44px;font-size:14px}
+.routes{margin-top:16px}
+.routes ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.routes li{border:1.5px solid currentColor;border-color:rgba(127,160,160,.45);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.4}
+.lvl{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;background:#76d13b;color:#0e2d2d;margin-left:4px}
+.rmeta{font-weight:600}.rnote{opacity:.8;font-size:14px}
+.rsrc{font-size:13px;opacity:.75;margin:8px 0 0}
+.rtag{color:var(--ink);margin:6px 0 4px}
+.pick{margin-top:16px}
+.pick label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.pick select{width:100%;min-height:46px;font:600 16px Montserrat,sans-serif;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.rsvp{margin-top:18px}
+.rq{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 120px;min-height:46px;border-radius:12px;border:1.5px solid currentColor;background:transparent;color:inherit;font:700 15px Montserrat,sans-serif;cursor:pointer}
+.row .seg button,.rbody .seg button{color:var(--ink)}
+.seg button[aria-pressed=true]{background:#76d13b;color:#0e2d2d;border-color:#76d13b}
+.seg button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.bring{margin-top:12px}
+.bring label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.bring input{width:100%;min-height:46px;border-radius:12px;border:1.5px solid currentColor;background:transparent;color:inherit;font:500 16px Montserrat,sans-serif;padding:0 12px}
+.bring input::placeholder{color:inherit;opacity:.55}
+.bring input:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.rstat{font-size:13px;margin:6px 0 0;opacity:.85;min-height:1em}
+.rbadge{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;margin-top:4px;background:#76d13b;color:#0e2d2d}
+.rbadge:empty{display:none}
+#sendbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0e2d2d;color:#edf7f7;padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px -12px rgba(11,16,20,.6)}
+#sendbar .in{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#sendbar p{margin:0;flex:1 1 200px;font-weight:600;font-size:15px}
+#sendbar .btn{flex:0 1 auto}
+body.hasbar{padding-bottom:110px}
+.disclaimer{font-size:13px;color:var(--muted);margin:10px 0 0}
+.empty{color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}.bib .note{color:rgba(237,247,247,.7)}
+footer{padding:36px 0 48px;color:var(--muted);font-size:14px}
+footer img{height:40px;margin-bottom:12px;display:block}
+.safe{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin:0 0 24px;color:var(--ink)}
+.safe svg{width:28px;height:28px;flex:none;color:#3d8a1a}
+.safe b{display:block;font-size:16px;margin-bottom:4px}
+.safe p{margin:0;font-size:15px;line-height:1.5}
+footer a{color:inherit;font-weight:700}
+.logo-l{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo-d{display:none}:root:not([data-theme=light]) .logo-l{display:block}}
+:root[data-theme=dark] .logo-d{display:none}:root[data-theme=dark] .logo-l{display:block}
+@media(max-width:600px){.facts{grid-template-columns:1fr 1fr}.facts .place{grid-column:1/-1}.row{grid-template-columns:72px minmax(0,1fr);gap:14px;padding:14px}.day b{font-size:28px}}
+@media(prefers-reduced-motion:no-preference){.bib{animation:rise .5s ease-out both}@keyframes rise{from{transform:translateY(14px);opacity:0}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="mark" viewBox="0 0 200 220" aria-hidden="true"><path d="M60 0h90l-40 90h70l-90 130 25-95H40z" fill="#0e2d2d"/></svg>
+  <div class="wrap">
+    <div class="brand"><img src="logo-mono.svg" alt="Time Bruno Leandro"><span>Assessoria de corrida</span></div>
+    <h1>Mural do Time</h1>
+    <p class="lead">Provas, treinos especiais e encontros. Os avisos oficiais ficam aqui.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero" id="hero"></div>
+  <section class="list" id="next"><h3>Depois disso</h3><div id="nextList"></div></section>
+  <section class="races" id="provas">
+    <h3>Calendário de provas 2027</h3>
+    <p class="intro">Vai correr alguma? Toque na prova, escolha a distância e confirme com o Bruno.</p>
+    <div class="tabs" role="group" aria-label="Semestre">
+      <button type="button" data-s="1" aria-pressed="true">1º semestre</button>
+      <button type="button" data-s="2" aria-pressed="false">2º semestre</button>
+    </div>
+    <div id="raceList"></div>
+    <p class="disclaimer">Datas e valores consultados nos sites oficiais em novembro de 2026 e sujeitos a alteração pelos organizadores. Confira antes de se inscrever.</p>
+  </section>
+  <section class="list past" id="past" hidden><h3>Já rolou</h3><div id="pastList"></div></section>
+</main>
+
+<footer class="wrap">
+  <img class="logo-d" src="logo-dark.svg" alt=""><img class="logo-l" src="logo-light.svg" alt="">
+  <div class="safe" role="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+    <div><b>Pra sua segurança</b>
+    <p>O mural não pede nenhum dado seu: nem nome, CPF, telefone, senha, código, Pix ou pagamento. Você só marca suas respostas, que ficam guardadas apenas no seu celular, e elas vão direto pro WhatsApp do Bruno: <span style="white-space:nowrap">(11) 96499-3040</span>. Se alguém pedir qualquer informação em nome do mural ou do Time, não passe e avise o Bruno.</p></div>
+  </div>
+  Dúvida sobre algum aviso? Fala direto com o Bruno no <a href="https://wa.me/5511964993040" target="_blank" rel="noopener">WhatsApp</a>.
+</footer>
+
+<script>
+{
+const WHATS = '5511964993040';
+const OWN_HOST = /timebrunoleandro\.com$|github\.io$/.test(location.hostname); // número do Bruno com DDI e DDD, só dígitos, ex.: 5511999999999
+const EVENTS = [
+  {id:'confraternizacao-2026', kind:'Confraternização 2026', title:'Volta de desaquecimento',
+   start:'2026-12-12T16:00', end:'2026-12-12T22:00', timeNote:'em diante',
+   place:'Av. Francisco Rodrigues Filho, 2002', city:'Mogi das Cruzes',
+   desc:'Sem pace, sem planilha. Só o Time reunido pra fechar 2026 com saúde, amizade e muita história pra contar.',
+   tag:'Tema: comida de boteco', rsvpBy:'2026-11-30',
+   bring:'Cada um leva um petisco de boteco. O que você vai levar?', image:'convite.jpg'},
+  {id:'ultimo-treino-2026', kind:'Treino coletivo', title:'Último treino coletivo de 2026',
+   start:'2026-12-19T07:00', end:'2026-12-19T09:00',
+   place:"Praça do Habib's, R. Benedito Lopes da Silva, 1-325, Lot. Mogilar", city:'Mogi das Cruzes - SP, 08773-515',
+   desc:'O último treino coletivo do ano, em Mogi das Cruzes.', ics:'ics/ultimo-treino-2026.ics'},
+  {id:'voturuna-2027', kind:'Treino de trilha', title:'Treino de trilha no Voturuna Life Park',
+   start:'2027-01-09T06:00', end:'2027-01-09T10:00', ics:'ics/voturuna-2027.ics',
+   place:'Voturuna Life Park, Rua do Trabalhador, 330, Galpão 03, Morro Branco', city:'Pirapora do Bom Jesus - SP',
+   desc:'Começamos às 6h, pra aproveitar o café. Treino na trilha, cada um no percurso que fizer sentido pro seu momento. As trilhas são sinalizadas, com GPX por QR Code no galpão, brigadista no percurso e água disponível no galpão.',
+   tag:'Day use do parque: R$ 60',
+   routes:[
+    {name:'A primeira', level:'Fácil', km:'7,5 km', gain:'+251 m', run:'~50 min correndo', walk:'~1h30 caminhando', note:'Boa pra primeira visita.'},
+    {name:'A clássica', level:'Moderada', km:'10,1 km', gain:'+407 m', run:'~1h05 correndo', walk:'~2h caminhando', note:'Terreno misto, com trechos de pedra e mirante.'},
+    {name:'A séria', level:'Difícil', km:'15,8 km', gain:'+768 m', run:'~1h45 correndo', walk:'~3h30 caminhando', note:'Técnica, com raízes, pedras e descidas rápidas. Pra quem tem 6+ meses de trilha.'},
+    {name:'A casa cheia', level:'Difícil', km:'21,1 km', gain:'+966 m', run:'~2h45 correndo', walk:'~5h caminhando', note:'Técnica do começo ao fim. Leve 2 litros de água, celular carregado e o GPX.'}
+   ],
+   source:'Percursos e valor informados no site do Voturuna Life Park. O parque abre sábado e domingo, das 6h às 14h.'}
+];
+
+const NOTICES = [
+  {id:'recesso-2026', title:'Recesso de fim de ano', at:'2026-12-21', until:'2027-01-04',
+   text:'De <b>21/12 a 02/01</b> estarei em recesso. Os treinos presenciais e o personal voltarão normalmente na <b>segunda-feira, 04/01</b>.',
+   cal:{text:'Volta dos treinos presenciais e personal · Time Bruno Leandro', date:'2027-01-04'}}
+];
+
+const WD=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const MO=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const d=s=>new Date(s+':00-03:00');
+const dd=n=>String(n).padStart(2,'0');
+const brParts=s=>{const [y,m,day]=s.slice(0,10).split('-').map(Number);const [h,mi]=s.slice(11,16).split(':');return{y,m,day,h:+h,mi,wd:new Date(Date.UTC(y,m-1,day)).getUTCDay()}};
+const hourTxt=p=>p.mi==='00'?p.h+'h':p.h+'h'+p.mi;
+const hourOf=e=>e.timeTBD?'A confirmar':hourTxt(brParts(e.start));
+const utc=s=>d(s).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+
+const gcal=e=>'https://calendar.google.com/calendar/render?action=TEMPLATE'
+  +'&text='+encodeURIComponent(e.title+' · Time Bruno Leandro')
+  +'&dates='+(e.timeTBD?e.start.slice(0,10).replace(/-/g,'')+'/'+e.start.slice(0,10).replace(/-/g,'').replace(/..$/,x=>String(+x+1).padStart(2,'0')):utc(e.start)+'/'+utc(e.end))+'&ctz=America/Sao_Paulo'
+  +'&details='+encodeURIComponent(e.desc+(e.tag?' '+e.tag+'.':''))
+  +'&location='+encodeURIComponent(e.place+', '+e.city);
+const maps=e=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.place+', '+e.city);
+const wa=e=>{const p=brParts(e.start);const msg='Bruno, confirmo presença: '+e.title+' ('+dd(p.day)+'/'+dd(p.m)+').';
+  return 'https://wa.me/'+WHATS+'?text='+encodeURIComponent(msg)};
+
+const icon={
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'};
+
+const LABELS={};
+const OPT={vou:'Vou',nao:'Não vou',interesse:'Tenho interesse'};
+const rsvpBox=(key,label,opts,q,bring)=>{LABELS[key]=label;
+  return '<div class="rsvp" data-key="'+key+'"><span class="rq">'+(q||'Você vai?')+'</span><div class="seg">'
+   +opts.map(o=>'<button type="button" data-v="'+o+'" aria-pressed="false">'+OPT[o]+'</button>').join('')
+   +'</div>'+(bring?'<div class="bring" hidden><label for="br-'+key+'">'+esc(bring)+'</label><input id="br-'+key+'" data-bring="'+key+'" maxlength="80" autocomplete="off" placeholder="Ex.: bolinho de mandioca, torresmo, pastel"></div>':'')
+   +'<p class="rstat" aria-live="polite"></p></div>'};
+const routesHtml=e=>!e.routes?'':'<div class="routes"><span class="rq">Percursos</span><ul>'
+  +e.routes.map(r=>'<li><b>'+esc(r.name)+'</b> <span class="lvl">'+esc(r.level)+'</span><br><span class="rmeta">'+esc(r.km)+' · '+esc(r.gain)+' · '+esc(r.run)+' ou '+esc(r.walk)+'</span><br><span class="rnote">'+esc(r.note)+'</span></li>').join('')
+  +'</ul>'+(e.source?'<p class="rsrc">'+esc(e.source)+'</p>':'')+'</div>';
+const pickHtml=e=>!e.routes?'':'<div class="pick"><label for="sel-ev:'+esc(e.id)+'">Qual percurso você pretende fazer?</label><select id="sel-ev:'+esc(e.id)+'" data-selkey="ev:'+esc(e.id)+'"><option value="">Escolha o percurso</option>'
+  +e.routes.map(r=>'<option value="'+esc(r.name+' ('+r.km+')')+'">'+esc(r.name+' · '+r.km+' · '+r.level)+'</option>').join('')+'</select></div>';
+const actions=e=>{
+  const past=d(e.end)<new Date();
+  if(past) return '';
+  const rsvpOpen=!e.rsvpBy||new Date()<=d(e.rsvpBy+'T23:59');
+  const p=brParts(e.start);
+  return (rsvpOpen?pickHtml(e):'')+(rsvpOpen?rsvpBox('ev:'+e.id,e.title+' ('+dd(p.day)+'/'+dd(p.m)+')',['vou','nao'],'',e.bring):'')
+   +'<div class="actions">'
+   +'<a class="btn cal" target="_blank" rel="noopener" href="'+esc(gcal(e))+'">'+icon.cal+'Google Agenda</a>'
+   +(e.ics&&OWN_HOST?'<a class="btn cal" href="'+esc(e.ics)+'">'+icon.cal+'Agenda do iPhone</a>':'')
+   +(e.place.includes('confirmar')?'':'<a class="btn cal" target="_blank" rel="noopener" href="'+esc(maps(e))+'">'+icon.pin+'Ver no mapa</a>')
+   +'</div>'};
+
+const daysLeft=e=>{const now=new Date();const a=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());const p=brParts(e.start);return Math.round((Date.UTC(p.y,p.m-1,p.day)-a)/864e5)};
+
+function hero(e){
+  const p=brParts(e.start), n=daysLeft(e);
+  const count=n>1?'<div class="count"><strong>'+n+'</strong> dias pra lá</div>':n===1?'<div class="count"><strong>Amanhã</strong></div>':'<div class="count"><strong>Hoje</strong></div>';
+  return '<article class="bib"><p class="kicker">Próximo compromisso · '+esc(e.kind)+'</p><h2>'+esc(e.title)+'</h2>'
+   +'<div class="facts"><div><small>Data</small><b>'+dd(p.day)+'/'+dd(p.m)+'</b><em>'+WD[p.wd]+'</em></div>'
+   +'<div><small>Horário</small><b>'+hourOf(e)+'</b><em>'+esc(e.timeNote||'')+'</em></div>'
+   +'<div class="place"><small>Local</small><b>'+esc(e.place)+'</b><em>'+esc(e.city)+'</em></div></div>'
+   +count+'<p class="desc">'+esc(e.desc)+'</p>'
+   +(e.tag?'<span class="tag">'+esc(e.tag)+'</span>':'')
+   +routesHtml(e)
+   +(e.rsvpBy?'<div class="deadline">Confirme presença até '+e.rsvpBy.slice(8,10)+'/'+e.rsvpBy.slice(5,7)+'</div>':'')
+   +actions(e)
+   +(e.image?'<details class="inv"><summary>Ver o convite</summary><img src="'+esc(e.image)+'" alt="Convite: '+esc(e.title)+'"></details>':'')
+   +'<p class="note">O lembrete chega pelo calendário do seu celular depois que você adicionar o compromisso.</p></article>'}
+
+function row(e){
+  const p=brParts(e.start);
+  return '<article class="row"><div class="day"><b>'+dd(p.day)+'</b><span>'+MO[p.m-1]+'</span></div><div>'
+   +'<h4>'+esc(e.title)+'</h4><p><strong>'+WD[p.wd]+', '+(e.timeTBD?'horário a confirmar':hourTxt(p))+(e.timeNote?' '+esc(e.timeNote):'')+'</strong> · '+esc(e.place)+', '+esc(e.city)+'</p>'
+   +'<p>'+esc(e.desc)+'</p>'+(e.tag?'<span class="tag rtag">'+esc(e.tag)+'</span>':'')+routesHtml(e)+(e.rsvpBy?'<p><strong>Confirme até '+e.rsvpBy.slice(8,10)+'/'+e.rsvpBy.slice(5,7)+'</strong></p>':'')
+   +actions(e)+'</div></article>'}
+
+const now=new Date();
+const sorted=[...EVENTS].sort((a,b)=>d(a.start)-d(b.start));
+const upcoming=sorted.filter(e=>d(e.end)>=now), past=sorted.filter(e=>d(e.end)<now).reverse();
+const bell='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg>';
+const noticeHtml=n=>{const c=n.cal?'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(n.cal.text)+'&dates='+n.cal.date.replace(/-/g,'')+'/'+n.cal.date.replace(/-/g,'').replace(/..$/,x=>String(+x+1).padStart(2,'0'))+'&ctz=America/Sao_Paulo':'';
+  return '<aside class="notice" role="note">'+bell+'<div><h4>'+esc(n.title)+'</h4><p>'+n.text+'</p>'+(c?'<a class="btn cal" target="_blank" rel="noopener" href="'+esc(c)+'">Salvar a volta na agenda</a>':'')+'</div></aside>'};
+const t0=new Date();t0.setHours(0,0,0,0);
+const liveNotices=NOTICES.filter(n=>new Date(n.until+'T23:59:00-03:00')>=t0);
+document.getElementById('hero').innerHTML=upcoming.length?hero(upcoming[0]):'<article class="bib"><h2>Nenhum compromisso marcado agora</h2><p class="desc">Assim que tiver prova, treino especial ou encontro, aparece aqui.</p></article>';
+const rest=upcoming.slice(1);
+const items=rest.map(e=>({t:d(e.start),h:row(e)})).concat(liveNotices.map(n=>({t:new Date(n.at+'T00:00:00-03:00'),h:noticeHtml(n)}))).sort((x,y)=>x.t-y.t);
+document.getElementById('nextList').innerHTML=items.length?items.map(x=>x.h).join(''):'<p class="empty">Nada mais na agenda por enquanto.</p>';
+if(past.length){document.getElementById('past').hidden=false;document.getElementById('pastList').innerHTML=past.map(row).join('')}
+
+const RACES = [
+ {s:1,start:'2027-01-24',name:'Meia Maratona Internacional de São Paulo',city:'São Paulo · SP',type:'Rua',dist:['21K','10K','5K'],fee:'A partir de R$ 120 + taxa de serviço',note:'Largada em Itaquera. Inscrições abertas.'},
+ {s:1,start:'2027-03-14',name:'Athenas Run Faster',city:'São Paulo · SP',type:'Rua',dist:['5K','10K','15K','21K'],fee:'Consulte o site oficial',note:'1ª etapa do Circuito Athenas.'},
+ {s:1,start:'2027-03-18',end:'2027-03-20',name:'INDOMIT Pedra do Baú',city:'São Bento do Sapucaí · SP',type:'Trail',dist:['7K','12K','21K','35K','50K','80K'],fee:'Consulte o site oficial',note:'Trail na região da Pedra do Baú. Vagas limitadas.'},
+ {s:1,start:'2027-04-03',end:'2027-04-04',name:'Maratona Internacional de São Paulo',city:'São Paulo · SP',type:'Rua',dist:['42K','21K','14K','7K','5K'],fee:'Kit básico: R$ 270 + taxa de serviço',note:'5K Corrida das Nações no sábado; demais distâncias no domingo, no Ibirapuera.'},
+ {s:1,start:'2027-04-18',name:'Seven Run',city:'São Paulo · SP',type:'Rua',dist:['7K','14K','21K','28K'],fee:'Consulte o site oficial',note:'Distâncias em múltiplos de 7.'},
+ {s:1,start:'2027-05-27',end:'2027-05-30',name:'Maratona do Rio · 25 anos',city:'Rio de Janeiro · RJ',type:'Rua',dist:['42K','21K','10K','5K','Desafio 21K + 42K'],fee:'42K esgotado · demais distâncias: consulte o site',note:'Uma distância por dia, no feriado de Corpus Christi.'},
+ {s:1,tbd:'MAI/JUN',name:'Maratona Internacional de Porto Alegre',city:'Porto Alegre · RS',type:'Rua',dist:['42K','21K','10K','5K'],fee:'Consulte o site oficial',note:'O site oficial ainda não divulgou a data de 2027.'},
+ {s:1,start:'2027-06-20',name:'Athenas Run Stronger',city:'São Paulo · SP',type:'Rua',dist:['6K','12K','18K','25K'],fee:'Consulte o site oficial',note:'2ª etapa do Circuito Athenas.'},
+ {s:1,tbd:'2027',name:'ASICS Golden Run São Paulo',city:'São Paulo · SP',type:'Rua',dist:['10K','21K','42K'],fee:'Inscrições em breve',note:'Novidade: a prova passa a ter maratona em 2027.'},
+ {s:2,start:'2027-07-04',name:'HOKA Speed Run São Paulo',city:'São Paulo · SP',type:'Rua',dist:[],fee:'Pré-venda: R$ 159,90',note:'Marginal Pinheiros. Inscrições até 27/06. Distâncias a divulgar.'},
+ {s:2,start:'2027-07-25',name:'Nike SP City Marathon',city:'São Paulo · SP',type:'Rua',dist:['42K','21K'],fee:'A partir de R$ 329,90',note:'10ª edição. Inscrições abertas.'},
+ {s:2,start:'2027-08-11',end:'2027-08-15',name:'La Misión Brasil',city:'Passa Quatro · MG',type:'Trail de montanha',dist:['110K','80K','55K','35K','25K','15K','12K noturno','9K'],fee:'A partir de R$ 245 (12K noturno)',note:'Em autossuficiência. Algumas distâncias já estão esgotadas.'},
+ {s:2,start:'2027-08-15',name:'Meia Maratona Internacional do Rio',city:'Rio de Janeiro · RJ',type:'Rua',dist:['21K','10K','5K'],fee:'Kit básico: R$ 180 + taxa de serviço',note:'Largada no Leblon, chegada no Aterro do Flamengo.'},
+ {s:2,start:'2027-08-29',name:'Run The Bridge',city:'São Paulo · SP',type:'Rua',dist:['5K','10K','15K','30K'],fee:'Consulte o site oficial',note:'Organização Iguana Sports.'},
+ {s:2,start:'2027-09-26',name:'SP 10K',city:'São Paulo · SP',type:'Rua',dist:['10K','5K'],fee:'Consulte o site oficial',note:'Organização Iguana Sports.'},
+ {s:2,start:'2027-10-16',name:'Ultra BM',city:'Bertioga → Maresias · SP',type:'Praia, trilha e estrada',dist:['75K solo','42K','75K revezamento'],fee:'A partir de R$ 279,90',note:'Revezamento em trio, sexteto ou octeto. Volta pela serra de Maresias.'},
+ {s:2,start:'2027-10-24',name:'Athenas Run Longer',city:'São Paulo · SP',type:'Rua',dist:['7K','14K','21K','28K'],fee:'Consulte o site oficial',note:'3ª etapa do Circuito Athenas.'},
+ {s:2,start:'2027-11-28',name:"Venus Women's Half Marathon",city:'São Paulo · SP',type:'Rua',dist:['21K','15K','10K','5K'],fee:'Consulte o site oficial',note:'Prova exclusiva para mulheres.'}
+];
+const MOU=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const ymd=s=>s.replace(/-/g,'');
+const nextDay=s=>{const [y,m,dd2]=s.split('-').map(Number);const t=new Date(Date.UTC(y,m-1,dd2+1));return t.toISOString().slice(0,10)};
+const rLabel=r=>{if(r.tbd)return 'A confirmar';const a=brParts(r.start+'T00:00');if(!r.end)return dd(a.day)+' '+MOU[a.m-1];const b=brParts(r.end+'T00:00');return dd(a.day)+(a.m===b.m?'':' '+MOU[a.m-1])+'–'+dd(b.day)+' '+MOU[b.m-1]};
+const rWhen=r=>{if(r.tbd)return 'Data a confirmar';const a=brParts(r.start+'T00:00');if(!r.end)return WD[a.wd]+', '+dd(a.day)+'/'+dd(a.m)+'/'+a.y;const b=brParts(r.end+'T00:00');return dd(a.day)+'/'+dd(a.m)+' a '+dd(b.day)+'/'+dd(b.m)+'/'+b.y};
+const rGcal=r=>'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(r.name)
+  +'&dates='+ymd(r.start)+'/'+ymd(nextDay(r.end||r.start))+'&ctz=America/Sao_Paulo'
+  +'&details='+encodeURIComponent((r.dist.length?'Distâncias: '+r.dist.join(', ')+'. ':'')+r.note+' (Calendário Time Bruno Leandro)')
+  +'&location='+encodeURIComponent(r.city);
+const rWa=(r,d)=>'https://wa.me/'+WHATS+'?text='+encodeURIComponent('Bruno, vou correr a '+r.name+(d?' ('+d+')':'')+' em '+(r.tbd?'2027':rWhen(r))+'.');
+const rWaMaybe=r=>'https://wa.me/'+WHATS+'?text='+encodeURIComponent('Bruno, tenho interesse na '+r.name+'. Me avisa quando sair a data?');
+const today=new Date();today.setHours(0,0,0,0);
+const rPast=r=>!r.tbd&&d((r.end||r.start)+'T23:59')<today;
+const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function raceItem(r,i){
+  const past=rPast(r);
+  const sel=r.dist.length>1?'<label for="rd'+i+'">Qual distância?</label><select id="rd'+i+'" data-i="'+i+'"><option value="">Escolha a distância</option>'+r.dist.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>':'';
+  const lbl=r.name+' ('+(r.tbd?'data a confirmar':rWhen(r))+')';
+  const acts=past?'<p><strong>Essa já rolou.</strong></p>':r.tbd
+    ?rsvpBox('pr:'+i,lbl,['interesse','nao'],'Pensa em correr?')
+    :sel+rsvpBox('pr:'+i,lbl,['vou','nao'],'Vai correr?')
+     +'<div class="actions"><a class="btn cal" target="_blank" rel="noopener" href="'+esc(rGcal(r))+'">'+icon.cal+'Google Agenda</a></div>';
+  return '<details class="race"'+(past?' style="opacity:.6"':'')+'><summary><div class="rdate">'+rLabel(r).replace(' ','<small>').replace(/$/,'</small>').replace('A<small>confirmar</small>','A conf.<small>'+(r.tbd||'')+'</small>')+'</div>'
+   +'<div><div class="rname">'+esc(r.name)+'</div><div class="rcity">'+esc(r.city)+' · '+esc(r.type)+'</div><span class="rbadge" data-badge="pr:'+i+'"></span></div>'+chev+'</summary>'
+   +'<div class="rbody"><p><strong>'+esc(rWhen(r))+'</strong></p>'
+   +(r.dist.length?'<div class="chips">'+r.dist.map(x=>'<span class="chip">'+esc(x)+'</span>').join('')+'</div>':'')
+   +'<p><strong>Inscrição:</strong> '+esc(r.fee)+'</p><p>'+esc(r.note)+'</p>'+acts+'</div></details>'}
+const raceList=document.getElementById('raceList');
+function showSem(sn){
+  raceList.innerHTML=RACES.map((r,i)=>r.s===sn?raceItem(r,i):'').join('');
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===sn)));
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showSem(+b.dataset.s)));
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(_){return {}}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+let answers=load('tbl-answers'), sent=load('tbl-sent');
+const same=(a,b)=>JSON.stringify(a||null)===JSON.stringify(b||null);
+const pendingKeys=()=>Object.keys(Object.assign({},answers,sent)).filter(k=>LABELS[k]&&!same(answers[k],sent[k]));
+const bar=document.createElement('div');bar.id='sendbar';bar.hidden=true;
+bar.innerHTML='<div class="in"><p id="sbText"></p><a class="btn go" id="sbBtn" target="_blank" rel="noopener" href="#">'+icon.ok+'Enviar pro Bruno</a></div>';
+document.body.appendChild(bar);
+function message(keys){
+  const line=k=>{const a=answers[k];if(!a)return '↩️ Retiro minha resposta: '+LABELS[k];
+    const mark=a.v==='vou'?'✅ Vou':a.v==='nao'?'❌ Não vou':'👀 Tenho interesse';
+    return mark+': '+LABELS[k]+(a.dist?' – '+a.dist:'')+(a.v==='vou'&&a.bring?' – vou levar: '+a.bring:'')};
+  return 'Bruno, minhas respostas do Mural do Time:\n'+keys.map(line).join('\n')}
+function paint(){
+  document.querySelectorAll('.rsvp').forEach(box=>{const k=box.dataset.key,a=answers[k];
+    box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(!!a&&a.v===b.dataset.v)));
+    const br=box.querySelector('.bring');if(br){br.hidden=!(a&&a.v==='vou');const inp=br.querySelector('input');if(document.activeElement!==inp)inp.value=(a&&a.bring)||''}
+    const st=box.querySelector('.rstat');
+    st.textContent=!a&&!sent[k]?'':same(a,sent[k])?'Resposta enviada ✓':'Falta enviar: use o botão lá embaixo.'});
+  document.querySelectorAll('[data-selkey]').forEach(sl=>{const a=answers[sl.dataset.selkey];if(a&&a.dist&&document.activeElement!==sl)sl.value=a.dist});
+  document.querySelectorAll('[data-badge]').forEach(el=>{const a=answers[el.dataset.badge];el.textContent=a?OPT[a.v]+(a.dist?' · '+a.dist:''):''});
+  const pk=pendingKeys();
+  bar.hidden=!pk.length;document.body.classList.toggle('hasbar',!!pk.length);
+  if(pk.length){document.getElementById('sbText').textContent=pk.length===1?'1 resposta pra enviar':pk.length+' respostas pra enviar';
+    document.getElementById('sbBtn').href='https://wa.me/'+WHATS+'?text='+encodeURIComponent(message(pk))}
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('.seg button');if(!b)return;
+  const k=b.closest('.rsvp').dataset.key,v=b.dataset.v;
+  if(answers[k]&&answers[k].v===v){delete answers[k]}else{
+    const sel=k.startsWith('pr:')?document.getElementById('rd'+k.slice(3)):document.getElementById('sel-'+k);
+    answers[k]={v};if(v==='vou'&&sel&&sel.value)answers[k].dist=sel.value;
+    const r=k.startsWith('pr:')?RACES[+k.slice(3)]:null;if(v==='vou'&&r&&r.dist.length===1)answers[k].dist=r.dist[0]}
+  save('tbl-answers',answers);paint()});
+raceList.addEventListener('change',ev=>{const t=ev.target;if(t.tagName!=='SELECT')return;const k='pr:'+t.dataset.i;
+  if(answers[k]&&answers[k].v==='vou'){if(t.value)answers[k].dist=t.value;else delete answers[k].dist;save('tbl-answers',answers);paint()}});
+document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.selkey)return;const k=t.dataset.selkey;
+  if(answers[k]&&answers[k].v==='vou'){if(t.value)answers[k].dist=t.value;else delete answers[k].dist;save('tbl-answers',answers);paint()}});
+document.addEventListener('input',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.bring)return;const k=t.dataset.bring;
+  if(!answers[k])return;const v=t.value.trim();if(v)answers[k].bring=v;else delete answers[k].bring;save('tbl-answers',answers);paint()});
+document.getElementById('sbBtn').addEventListener('click',()=>{const pk=pendingKeys();
+  setTimeout(()=>{pk.forEach(k=>{if(answers[k])sent[k]=answers[k];else delete sent[k]});save('tbl-sent',sent);paint()},400)});
+const _show=showSem;showSem=sn=>{_show(sn);
+  document.querySelectorAll('#raceList select').forEach(sl=>{const a=answers['pr:'+sl.dataset.i];if(a&&a.dist)sl.value=a.dist});paint()};
+showSem(today>=new Date(2027,6,1)?2:1);
+// LABELS of the other semester must exist for pending messages
+RACES.forEach((r,i)=>{if(!LABELS['pr:'+i])LABELS['pr:'+i]=r.name+' ('+(r.tbd?'data a confirmar':rWhen(r))+')'});
+paint();
+}
+</script>
+</body>
+</html>
